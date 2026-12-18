@@ -10,6 +10,7 @@ use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
 
 class OrganizationInvitationController extends Controller
 {
@@ -88,7 +89,8 @@ class OrganizationInvitationController extends Controller
 
         $plainToken = Str::random(64);
 
-        OrganizationInvitation::create([
+               
+        $invitation = OrganizationInvitation::create([
             'organization_id' => $organization->id,
             'email' => $email,
             'role_id' => $role->id,
@@ -101,9 +103,33 @@ class OrganizationInvitationController extends Controller
             'token' => $plainToken,
         ]);
 
-        return back()
-            ->with('inviteUrl', $inviteUrl)
-            ->with('success', 'Undangan berhasil dibuat. Salin tautan sebelum meninggalkan halaman ini.');
+        try {
+            Mail::send('emails.organization-invitation', [
+                'invitation' => $invitation,
+                'organization' => $organization,
+                'acceptUrl' => $inviteUrl,
+            ], function ($message) use ($email, $organization) {
+                $message->to($email)
+                    ->subject('Undangan Bergabung - ' . $organization->name);
+            });
+
+        } catch (\Throwable $e) {
+            // Hapus undangan jika email gagal dikirim,
+            // agar Admin dapat mencoba mengirim ulang.
+            $invitation->delete();
+
+            report($e);
+
+            return back()->withErrors([
+                'email' => 'Undangan gagal dikirim melalui email. Periksa konfigurasi SMTP Gmail.',
+            ])->withInput();
+        }
+
+        return back()->with(
+            'success',
+            'Undangan berhasil dikirim ke ' . $email
+        );
+
     }
 
     /**
