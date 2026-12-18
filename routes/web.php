@@ -97,6 +97,16 @@ Route::middleware('auth')->group(function () {
                 [VendorNegotiationController::class, 'reviewDecision']
             )->name('vendor-negotiations.decision-requests.review');
 
+            // VENDOR CONFIRMATION
+                    Route::get('/vendor-confirmations', [VendorConfirmationController::class, 'index'])
+                        ->name('vendor-confirmations.index');
+
+                    Route::get('/vendor-confirmations/create', [VendorConfirmationController::class, 'create'])
+                        ->name('vendor-confirmations.create');
+
+                    Route::post('/vendor-confirmations', [VendorConfirmationController::class, 'store'])
+                        ->name('vendor-confirmations.store');
+
             // Dashboard organisasi
             Route::get('/dashboard', [DashboardController::class, 'organization'])
                 ->middleware('verified')
@@ -284,15 +294,7 @@ Route::middleware('auth')->group(function () {
                     Route::put('/event-vendors/{eventVendor}', [EventVendorController::class, 'update'])
                         ->name('event-vendors.update');
 
-                    // VENDOR CONFIRMATION
-                    Route::get('/vendor-confirmations', [VendorConfirmationController::class, 'index'])
-                        ->name('vendor-confirmations.index');
-
-                    Route::get('/vendor-confirmations/create', [VendorConfirmationController::class, 'create'])
-                        ->name('vendor-confirmations.create');
-
-                    Route::post('/vendor-confirmations', [VendorConfirmationController::class, 'store'])
-                        ->name('vendor-confirmations.store');
+                    
 
                     // Evaluasi Acara
                     Route::get('/evaluations', [EvaluationController::class, 'index'])
